@@ -34,6 +34,28 @@ func (fakeFinder) FindByID(id int) (catalog.Book, error) {
 	}, nil
 }
 
+func testRemove() {
+	c := catalog.New()
+
+	c.Add(catalog.Book{ID: 1, Title: "Book One"})
+	c.Add(catalog.Book{ID: 2, Title: "Book Two"})
+	c.Add(catalog.Book{ID: 3, Title: "Book Three"})
+
+	fmt.Println("Before:", c.All())
+
+	c.Remove(2)
+
+	fmt.Println("After:", c.All())
+
+	b, err := c.FindByID(3)
+
+	if err != nil {
+		fmt.Println("error:", err)
+	} else {
+		fmt.Println("Found:", b)
+	}
+}
+
 func main() {
 	basic2()
 	basic3()
@@ -42,6 +64,8 @@ func main() {
 	i2()
 	i3()
 	i4()
+
+	testRemove()
 	c := catalog.New()
 
 	books := []catalog.Book{
@@ -55,6 +79,39 @@ func main() {
 			fmt.Println("error:", err)
 		}
 	}
+	err := c.Rename(2, "New Go Book")
+	if err != nil {
+		fmt.Println("rename error:", err)
+	} else {
+		b, _ := c.FindByID(2)
+		fmt.Println("renamed:", b.Title)
+	}
+
+	fmt.Println("Search results:")
+	for _, book := range c.Search("go") {
+		fmt.Println(book)
+	}
+
+	err = c.Rename(99, "Missing Book")
+	fmt.Println("missing rename:", err)
+
+	fmt.Println("Before removal:", c.All())
+
+	err = c.Remove(1)
+
+	if err != nil {
+		fmt.Println("remove error:", err)
+	} else {
+		fmt.Println("After removal:", c.All())
+	}
+
+	b, err := c.FindByID(2)
+
+	if err != nil {
+		fmt.Println("find error:", err)
+	} else {
+		fmt.Println("Third book check:", b)
+	}
 
 	fmt.Println("books in catalog:", c.Len())
 
@@ -65,7 +122,7 @@ func main() {
 	show(c, 2)
 	show(c, 42)
 
-	_, err := c.FindByID(42)
+	_, err = c.FindByID(42)
 	fmt.Println(err)
 	fmt.Println(errors.Is(err, catalog.ErrNotFound))
 
