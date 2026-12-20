@@ -35,6 +35,13 @@ func (fakeFinder) FindByID(id int) (catalog.Book, error) {
 }
 
 func main() {
+	basic2()
+	basic3()
+	basic4()
+	i1()
+	i2()
+	i3()
+	i4()
 	c := catalog.New()
 
 	books := []catalog.Book{
